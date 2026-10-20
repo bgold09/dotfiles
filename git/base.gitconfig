@@ -63,7 +63,7 @@
 	# cleanup
 	cleanup = !git remote prune origin && git gc --auto
 	nuke = clean -dfx
-	prune-branches = "!git fetch -p && git branch -vv | awk '/: gone]/{print $1}' | while read branch; do git branch -D \"$branch\"; done"
+	prune-branches = "!f() { git fetch -p; git branch -vv | awk '/: gone]/{branch=$1; if (branch==\"+\" || branch==\"*\") branch=$2; print branch}' | while read -r branch; do wt=$(git worktree list --porcelain | awk -v b=\"refs/heads/$branch\" '$1==\"worktree\"{w=$2} $1==\"branch\" && $2==b{print w}'); if [ -n \"$wt\" ]; then git worktree remove \"$wt\" --force; fi; git branch -D \"$branch\"; done; }; f"
 
 	# commit
 	ci = commit
