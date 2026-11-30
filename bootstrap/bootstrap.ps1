@@ -32,7 +32,6 @@ if (!$psGallery.Trusted) {
 ## Install PowerShell modules
 $psModules = @(
    "posh-git" 
-   "Terminal-Icons"
 )
 
 Write-Host "Installing PowerShell modules"

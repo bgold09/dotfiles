@@ -1,0 +1,58 @@
+<Configuration>
+  <ViewDefinitions>
+    <View>
+      <Name>FileSystemSize</Name>
+      <ViewSelectedBy>
+        <TypeName>System.IO.FileInfo</TypeName>
+        <TypeName>System.IO.DirectoryInfo</TypeName>
+      </ViewSelectedBy>
+      <TableControl>
+        <TableHeaders>
+          <TableColumnHeader><Label>Mode</Label><Width>7</Width></TableColumnHeader>
+          <TableColumnHeader><Label>LastWriteTime</Label><Width>26</Width><Alignment>Right</Alignment></TableColumnHeader>
+          <TableColumnHeader><Label>Size</Label><Width>14</Width><Alignment>Right</Alignment></TableColumnHeader>
+          <TableColumnHeader><Label>Name</Label></TableColumnHeader>
+        </TableHeaders>
+        <TableRowEntries>
+          <TableRowEntry>
+            <TableColumnItems>
+              <TableColumnItem><PropertyName>Mode</PropertyName></TableColumnItem>
+              <TableColumnItem>
+                <ScriptBlock>
+                  '{0,10}  {1,8}' -f $_.LastWriteTime.ToString('d'), $_.LastWriteTime.ToString('t')
+                </ScriptBlock>
+              </TableColumnItem>
+              <TableColumnItem>
+                <ScriptBlock>
+                  if ($_ -is [System.IO.FileInfo]) {
+                    if ($_.Length -ge 1MB) {
+                      '{0:N2} MB' -f ($_.Length / 1MB)
+                    } elseif ($_.Length -ge 1KB) {
+                      '{0:N2} KB' -f ($_.Length / 1KB)
+                    } else {
+                      '{0} B' -f $_.Length
+                    }
+                  }
+                </ScriptBlock>
+              </TableColumnItem>
+              <TableColumnItem>
+                <ScriptBlock>
+                  if ($null -ne $_.PSObject.Properties['NameString']) {
+                    $name = $_.NameString
+                  } else {
+                    $name = $_.Name
+                  }
+                  if ($_ -is [System.IO.DirectoryInfo]) {
+                    '&#xF413; ' + $name
+                  } else {
+                    $name
+                  }
+                </ScriptBlock>
+              </TableColumnItem>
+            </TableColumnItems>
+          </TableRowEntry>
+        </TableRowEntries>
+      </TableControl>
+    </View>
+  </ViewDefinitions>
+</Configuration>

@@ -156,6 +156,11 @@ Set-PSReadLineOption -Colors @{
     Variable = $colors.Green.termColor
 }
 
+$PSStyle.FileInfo.Directory    = $PSStyle.Foreground.BrightBlue
+$PSStyle.FileInfo.Executable   = $PSStyle.Foreground.BrightRed
+$PSStyle.FileInfo.SymbolicLink = $PSStyle.Foreground.BrightMagenta
+Update-FormatData -PrependPath "$HOME\.dotfiles\powershell\filesystem.format.ps1xml"
+
 if ($IsWindows -or $PSVersionTable.PSEdition -eq "Desktop") {
     Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope Process
 }
@@ -182,12 +187,6 @@ if ($env:WT_SESSION) {
 $env:GIT_EDITOR = $editor
 $env:EDITOR = $editor
 $env:GLAMOUR_STYLE = "$HOME\.dotfiles\terminal\glamour\solarized-dark.json"
-
-if (Get-Module -ListAvailable -Name Terminal-Icons) {
-    Import-Module Terminal-Icons
-} else {
-    Write-Warning "Terminal-Icons module not found; skipping import."
-}
 
 if (Get-Command zoxide -ErrorAction SilentlyContinue) {
     Invoke-Expression (& { (zoxide init powershell --cmd cd | Out-String) })
