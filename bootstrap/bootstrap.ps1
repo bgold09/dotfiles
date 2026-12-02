@@ -1,13 +1,41 @@
+function setRegistryValue {
+    param([string]$path, [string]$name, $value)
+
+    try {
+        $propertyType = if ($value -is [string]) {
+            "String"
+        } elseif ($value -is [byte[]]) {
+            "Binary"
+        } elseif ($value -is [string[]]) {
+            "MultiString"
+        } elseif ($value -is [long] -or $value -is [ulong]) {
+            "QWord"
+        } elseif ($value -is [byte] -or $value -is [sbyte] -or
+            $value -is [short] -or $value -is [ushort] -or
+            $value -is [int] -or $value -is [uint] -or $value -is [bool]) {
+            "DWord"
+        } else {
+            throw "Unsupported registry value type '$($value.GetType().FullName)' for $path\$name."
+        }
+
+        if (-not (Test-Path -Path $path)) {
+            New-Item -Path (Split-Path -Path $path -Parent) `
+                -Name (Split-Path -Path $path -Leaf) -ErrorAction Stop | Out-Null
+        }
+
+        New-ItemProperty -Force -PropertyType $propertyType `
+            -Path $path -Name $name -Value $value -ErrorAction Stop | Out-Null
+        Write-Host "$path\$name = $value"
+    }
+    catch {
+        Write-Error $_
+    }
+}
+
 function setRegistryDword {
     param([string]$path, [string]$name, $value)
 
-    if (-not (Test-Path -Path $path)) {
-        New-Item -Path (Split-Path -Path $path -Parent) `
-            -Name (Split-Path -Path $path -Leaf)
-    }
-
-    New-ItemProperty -Force -PropertyType DWord `
-        -Path $path -Name $name -Value $value 
+    setRegistryValue $path $name $value
 }
 
 function createRegKeyInfo {
@@ -53,15 +81,14 @@ if ($IsWindows) {
 
 
     # Set up aliases if we ever need a cmd prompt
-    New-ItemProperty -Force -PropertyType String -Path "HKCU:\Software\Microsoft\Command Processor" `
-        -Name AutoRun -Value "$dotPath\windows\win32-rc.cmd" `
-        -ErrorAction Ignore
+    setRegistryValue "HKCU:\Software\Microsoft\Command Processor" `
+        AutoRun "$dotPath\windows\win32-rc.cmd"
 
     # see http://www.experts-exchange.com/OS/Microsoft_Operating_Systems/Windows/A_2155-Keyboard-Remapping-CAPSLOCK-to-Ctrl-and-Beyond.html
     # http://msdn.microsoft.com/en-us/windows/hardware/gg463447.aspx
     $scancodeMapHex = "00,00,00,00,00,00,00,00,02,00,00,00,1d,00,3a,00,00,00,00,00".Split(',') | ForEach-Object { "0x$_" }
-    New-ItemProperty -Force -PropertyType Binary -Path "HKLM:\SYSTEM\CurrentControlSet\Control\Keyboard Layout" `
-        -Name "Scancode Map" -Value ([byte[]]$scancodeMapHex)
+    setRegistryValue "HKLM:\SYSTEM\CurrentControlSet\Control\Keyboard Layout" `
+        "Scancode Map" ([byte[]]$scancodeMapHex)
 
     $explorerRegPath = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced"
     $virtualDesktopPinnedAppsRegPath = "HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\VirtualDesktops\PinnedApps"
@@ -98,13 +125,10 @@ if ($IsWindows) {
 
     # Set Windows Terminal as the default terminal application
     $consoleStartupPath = "HKCU:\Console\%%Startup"
-    if (-not (Test-Path -Path $consoleStartupPath)) {
-        New-Item -Path "HKCU:\Console" -Name "%%Startup" -Force
-    }
-    New-ItemProperty -Force -PropertyType String -Path $consoleStartupPath `
-        -Name DelegationConsole -Value "{2EACA947-7F5F-4CFA-BA87-8F7FBEEFBE69}"
-    New-ItemProperty -Force -PropertyType String -Path $consoleStartupPath `
-        -Name DelegationTerminal -Value "{E12CFF52-A866-4C77-9A90-F570A7AA2C6B}"
+    setRegistryValue $consoleStartupPath `
+        DelegationConsole "{2EACA947-7F5F-4CFA-BA87-8F7FBEEFBE69}"
+    setRegistryValue $consoleStartupPath `
+        DelegationTerminal "{E12CFF52-A866-4C77-9A90-F570A7AA2C6B}"
 }
 
 # install VS Code extensions
