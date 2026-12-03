@@ -131,6 +131,21 @@ Set-PSReadlineKeyHandler -Key UpArrow -Function HistorySearchBackward
 Set-PSReadlineKeyHandler -Key DownArrow -Function HistorySearchForward
 Set-PSReadLineKeyHandler -Key Ctrl+g -Function ViEditVisually
 
+Set-PSReadLineKeyHandler -Key Ctrl+o -ScriptBlock {
+    [Microsoft.PowerShell.PSConsoleReadLine]::RevertLine()
+    [Microsoft.PowerShell.PSConsoleReadLine]::Insert(
+        '& { $file = fd --type f --color never | fzf --prompt "> "; if ($file) { & nvim -- $file } }'
+    )
+    [Microsoft.PowerShell.PSConsoleReadLine]::AcceptLine()
+}
+
+Set-PSReadLineKeyHandler -Key Ctrl+t -ScriptBlock {
+    [Microsoft.PowerShell.PSConsoleReadLine]::Insert(
+        '($file = fd --type f --color never | fzf --prompt "> ")'
+    )
+    [Microsoft.PowerShell.PSConsoleReadLine]::AcceptLine()
+}
+
 # Map Alt+Enter to AddLine so that Shift+Enter works for multi-line editing
 # in PSReadLine. Windows Terminal sends \e\r (ESC + CR) for Shift+Enter via
 # sendInput action (configured by Copilot CLI's /terminal-setup), and
