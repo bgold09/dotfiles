@@ -4,14 +4,14 @@
     {
       "Packages": [
         { "PackageIdentifier": "7zip.7zip" },
-        { "PackageIdentifier": "ajeetdsouza.zoxide" },
-        { "PackageIdentifier": "BurntSushi.ripgrep.MSVC" },
-        { "PackageIdentifier": "charmbracelet.glow" },
-        { "PackageIdentifier": "dandavison.delta" },
+        { "PackageIdentifier": "ajeetdsouza.zoxide", "Scope": "machine" },
+        { "PackageIdentifier": "BurntSushi.ripgrep.MSVC", "Scope": "machine" },
+        { "PackageIdentifier": "charmbracelet.glow", "Scope": "machine" },
+        { "PackageIdentifier": "dandavison.delta", "Scope": "machine" },
         { "PackageIdentifier": "Git.Git" },
         { "PackageIdentifier": "GitHub.cli" },
         { "PackageIdentifier": "GitHub.Copilot" },
-        { "PackageIdentifier": "jftuga.less" },
+        { "PackageIdentifier": "jftuga.less", "Scope": "machine" },
         { "PackageIdentifier": "junegunn.fzf" },
         { "PackageIdentifier": "Maximus5.ConEmu" },
         { "PackageIdentifier": "Microsoft.DotNet.SDK.8" },
@@ -21,9 +21,9 @@
         { "PackageIdentifier": "Microsoft.WindowsTerminal" },
         { "PackageIdentifier": "Neovim.Neovim" },
         { "PackageIdentifier": "Neovide.Neovide" },
-        { "PackageIdentifier": "sharkdp.bat" },
-        { "PackageIdentifier": "sharkdp.fd" },
-        { "PackageIdentifier": "sxyazi.yazi" }
+        { "PackageIdentifier": "sharkdp.bat", "Scope": "machine" },
+        { "PackageIdentifier": "sharkdp.fd", "Scope": "machine" },
+        { "PackageIdentifier": "sxyazi.yazi", "Scope": "machine" }
       ],
       "SourceDetails": {
         "Argument": "https://winget.azureedge.net/cache",

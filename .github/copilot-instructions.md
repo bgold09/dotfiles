@@ -69,6 +69,8 @@ Solarized Dark is used consistently: `system/dircolors`, `system/bat.config`, `w
 - **Linux**: `packages-linux.json` – sections for `apt`, `snap`, `flatpak`, `github` (release `.deb`), and `npm`; processed by `bootstrap/install-packages.sh`
 - **Windows**: `windows/winget-packages.json` – used with `winget import` in `bootstrap/bootstrap.ps1`
 
+When adding a Windows package, check its installer type with `winget show --id <package-id> --exact --source winget`. For portable installers (including `portable (zip)`), add `"Scope": "machine"` to the package entry so an elevated import can install it. Do not assume this migrates an existing user-scoped installation.
+
 ### Script helpers
 
 `script/helpers.bash` provides `info`/`success`/`warn`/`fail` logging functions; source it in any new bash bootstrap script.
