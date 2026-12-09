@@ -131,19 +131,28 @@ Set-PSReadlineKeyHandler -Key UpArrow -Function HistorySearchBackward
 Set-PSReadlineKeyHandler -Key DownArrow -Function HistorySearchForward
 Set-PSReadLineKeyHandler -Key Ctrl+g -Function ViEditVisually
 
+function script:Select-FzfFile {
+    $file = fd --type f --color never | fzf --prompt "> "
+    if ($file) {
+        return "'" + ($file -replace "['\u2018\u2019\u201A\u201B]", '$0$0') + "'"
+    }
+}
+
 Set-PSReadLineKeyHandler -Key Ctrl+o -ScriptBlock {
-    [Microsoft.PowerShell.PSConsoleReadLine]::RevertLine()
-    [Microsoft.PowerShell.PSConsoleReadLine]::Insert(
-        '& { $file = fd --type f --color never | fzf --prompt "> "; if ($file) { & nvim -- $file } }'
-    )
-    [Microsoft.PowerShell.PSConsoleReadLine]::AcceptLine()
+    $file = Select-FzfFile
+    if ($file) {
+        [Microsoft.PowerShell.PSConsoleReadLine]::RevertLine()
+        [Microsoft.PowerShell.PSConsoleReadLine]::Insert("nvim -- $file")
+        [Microsoft.PowerShell.PSConsoleReadLine]::AcceptLine()
+    }
 }
 
 Set-PSReadLineKeyHandler -Key Ctrl+t -ScriptBlock {
-    [Microsoft.PowerShell.PSConsoleReadLine]::Insert(
-        '($file = fd --type f --color never | fzf --prompt "> ")'
-    )
-    [Microsoft.PowerShell.PSConsoleReadLine]::AcceptLine()
+    $file = Select-FzfFile
+    if ($file) {
+        [Microsoft.PowerShell.PSConsoleReadLine]::Insert($file)
+        [Microsoft.PowerShell.PSConsoleReadLine]::AcceptLine()
+    }
 }
 
 # Map Alt+Enter to AddLine so that Shift+Enter works for multi-line editing
