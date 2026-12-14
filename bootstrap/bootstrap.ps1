@@ -52,8 +52,8 @@ $dotPath = "$HOME/.dotfiles"
 
 ## Trust the PowerShell Gallery repository
 $psGalleryName = "PSGallery"
-$psGallery = Get-PSRepository -Name $psGalleryName
-if (!$psGallery.Trusted) {
+$psGallery = Get-PSRepository -Name $psGalleryName -ErrorAction SilentlyContinue
+if ($null -ne $psGallery -and !$psGallery.Trusted) {
     Set-PSRepository -Name $psGalleryName -InstallationPolicy Trusted
 }
 
