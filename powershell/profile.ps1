@@ -142,7 +142,7 @@ Set-PSReadLineKeyHandler -Key Ctrl+o -ScriptBlock {
     $file = Select-FzfFile
     if ($file) {
         [Microsoft.PowerShell.PSConsoleReadLine]::RevertLine()
-        [Microsoft.PowerShell.PSConsoleReadLine]::Insert("nvim -- $file")
+        [Microsoft.PowerShell.PSConsoleReadLine]::Insert("vi -- $file")
         [Microsoft.PowerShell.PSConsoleReadLine]::AcceptLine()
     }
 }
