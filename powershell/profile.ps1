@@ -230,7 +230,7 @@ if ($IsWindows -or $PSVersionTable.PSEdition -eq "Desktop") {
     }
 }
 
-$script:localConfigPath = "./localConfig.ps1"
+$script:localConfigPath = "$HOME/.config/powershell/localConfig.ps1"
 if ((Test-Path $localConfigPath))
 {
 	. $localConfigPath
