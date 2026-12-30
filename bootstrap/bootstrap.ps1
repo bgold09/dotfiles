@@ -63,10 +63,27 @@ $psModules = @(
 )
 
 Write-Host "Installing PowerShell modules"
+if ($IsWindows) {
+    $psModulePath = "$env:HOMEDRIVE\PowerShellModules"
+    New-Item -ItemType Directory -Path $psModulePath -Force -ErrorAction Stop | Out-Null
+}
+
 foreach ($psModuleName in $psModules) {
-    $module = Get-Module -ListAvailable -Name $psModuleName
+    $module = if ($IsWindows) {
+        $moduleDirectory = Join-Path $psModulePath $psModuleName
+        if (Test-Path -Path $moduleDirectory -PathType Container) {
+            Get-Module -ListAvailable -Name $moduleDirectory -ErrorAction SilentlyContinue
+        }
+    } else {
+        Get-Module -ListAvailable -Name $psModuleName
+    }
+
     if ($null -eq $module) {
-        Install-Module -Name $psModuleName
+        if ($IsWindows) {
+            Save-Module -Name $psModuleName -Path $psModulePath -ErrorAction Stop
+        } else {
+            Install-Module -Name $psModuleName
+        }
     }
 }
 

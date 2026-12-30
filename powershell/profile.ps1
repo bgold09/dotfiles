@@ -1,4 +1,5 @@
 ﻿$script:scriptDir = [System.IO.Path]::GetDirectoryName("$($script:MyInvocation.MyCommand.Definition)")
+$modulePathSeparator = [string][System.IO.Path]::PathSeparator
 
 # When Windows PowerShell 5.1 is launched from PowerShell 7 (pwsh), it inherits
 # PSModulePath entries pointing to PS7-only modules compiled for .NET Core.
@@ -6,8 +7,16 @@
 # like Microsoft.PowerShell.Security (Cert: drive, Set-ExecutionPolicy) and
 # Microsoft.PowerShell.Utility (Import-PowerShellDataFile). Strip them early.
 if ($PSVersionTable.PSEdition -eq 'Desktop') {
-    $env:PSModulePath = ($env:PSModulePath -split ';' |
-        Where-Object { $_ -notmatch '[\\\/]powershell[\\\/]7[\\\/]' }) -join ';'
+    $env:PSModulePath = ($env:PSModulePath -split $modulePathSeparator |
+        Where-Object { $_ -notmatch '[\\\/]powershell[\\\/]7[\\\/]' }) -join $modulePathSeparator
+}
+
+if ($IsWindows -or $PSVersionTable.PSEdition -eq 'Desktop') {
+    $psModulePath = "$env:HOMEDRIVE\PowerShellModules"
+    $PSDefaultParameterValues['Save-Module:Path'] = $psModulePath
+    if ($env:PSModulePath -split $modulePathSeparator -notcontains $psModulePath) {
+        $env:PSModulePath = "$psModulePath$modulePathSeparator$env:PSModulePath"
+    }
 }
 
 # Aliases
